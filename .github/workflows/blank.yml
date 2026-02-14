@@ -1,0 +1,46 @@
+name: FireFlink CICD Execution
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  run-fireflink-suite:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Trigger FireFlink Suite Execution
+        env:
+          ACCESS_TOKEN: ${{ secrets.FIREFLINK_ACCESS_TOKEN }}
+          LICENSE_ID: ${{ secrets.FIREFLINK_LICENSE_ID }}
+          PROJECT_ID: ${{ secrets.FIREFLINK_PROJECT_ID }}
+          SUITE_ID: ${{ secrets.FIREFLINK_SUITE_ID }}
+        run: |
+          curl --location 'https://app.v3.fireflink.com/dashboardexecution/optimize/v3/public/cicd/default-machine' \
+          --header "Content-Type: application/json" \
+          --data-raw "{
+            \"suiteId\": \"${SUITE_ID}\",
+            \"waitConfig\": {
+              \"captureScreenshots\": \"failedSteps\",
+              \"captureVideos\": \"notCapture\",
+              \"delayBetweenSteps\": \"0\",
+              \"delayBetweenStepsUnit\": \"Seconds\",
+              \"explicitWait\": \"0\",
+              \"explicitWaitUnit\": \"Seconds\",
+              \"implicitWait\": \"10\",
+              \"implicitWaitUnit\": \"Seconds\",
+              \"terminateScriptIfTakesMoreTime\": \"6\",
+              \"terminateScriptUnit\": \"Minutes\",
+              \"terminateSuiteIfTakesMoreTime\": \"2\",
+              \"terminateSuiteUnit\": \"Hours\"
+            },
+            \"licenseId\": \"${LICENSE_ID}\",
+            \"accessToken\": \"${ACCESS_TOKEN}\",
+            \"projectId\": \"${PROJECT_ID}\"
+          }"
+
